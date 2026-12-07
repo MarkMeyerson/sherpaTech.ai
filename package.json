@@ -22,7 +22,7 @@
     "lucide-react": "^0.303.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^7.6.0",
+    "react-router-dom": "^7.18.7",
     "styled-components": "^6.1.18"
   },
   "devDependencies": {
