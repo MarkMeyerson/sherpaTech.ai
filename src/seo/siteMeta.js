@@ -13,7 +13,7 @@ import { REPS } from '../data/reps';
 export const SITE_URL = 'https://www.sherpatech.ai';
 export const SITE_NAME = 'SherpaTech.AI';
 export const DEFAULT_IMAGE = `${SITE_URL}/mountain-ai.jpg`;
-export const DEFAULT_TITLE = 'SherpaTech.AI | AI Strategy, Voice AI and Training for Small Businesses';
+export const DEFAULT_TITLE = 'SherpaTech.AI | Small Business AI Strategy, Voice AI & Training';
 export const DEFAULT_DESCRIPTION =
   'SherpaTech.AI guides small and medium businesses through AI: strategy, implementation, voice AI agents and team training, based in Arlington, Virginia.';
 
@@ -44,7 +44,7 @@ const PAGES = [
   },
   {
     path: '/services',
-    title: 'AI Services for Small Businesses: Strategy, Implementation, Training | SherpaTech.AI',
+    title: 'AI Services for Small Businesses | SherpaTech.AI',
     description:
       'AI strategy consultation, AI implementation, and AI training and support for small and medium businesses. A roadmap matched to your goals and budget.',
     summary: 'The three core services (AI strategy consultation, AI implementation, AI training and support), what each includes, and the phased approach for small businesses.',
@@ -83,7 +83,7 @@ const PAGES = [
   },
   {
     path: '/small-businesses',
-    title: 'AI Solutions for Small Businesses: A Phased Approach | SherpaTech.AI',
+    title: 'AI for Small Businesses: A Phased Approach | SherpaTech.AI',
     description:
       'A phased path to AI for small businesses: AI literacy for the owner, AI literacy for senior staff, then a needs assessment and implementation roadmap.',
     summary: 'The phased approach for small businesses: owner AI literacy, senior staff AI literacy, then needs assessment and implementation.',
@@ -101,7 +101,7 @@ const PAGES = [
   },
   {
     path: '/training',
-    title: '5-Week AI Mastery Training for Small Business Owners | SherpaTech.AI',
+    title: '5-Week AI Mastery Training for Business Owners | SherpaTech.AI',
     description:
       'A guided five-week AI training: five hours a week, a one-hour intake, five 30-minute weekly sessions and guided practice. Master prompting and create your own AI agent.',
     summary: 'The 5-Week AI Mastery Training: time commitment, structure, weekly journey, and outcome.',
@@ -329,7 +329,7 @@ export function buildHeadTags(meta) {
   const image = meta.image || DEFAULT_IMAGE;
   const tags = [
     { tag: 'meta', attr: 'name', key: 'description', content: meta.description },
-    { tag: 'meta', attr: 'name', key: 'robots', content: meta.noindex ? 'noindex, nofollow' : null },
+    { tag: 'meta', attr: 'name', key: 'robots', content: meta.noindex ? 'noindex, nofollow' : 'index, follow' },
     { tag: 'link', attr: 'rel', key: 'canonical', content: meta.noindex ? null : url },
     { tag: 'meta', attr: 'property', key: 'og:site_name', content: SITE_NAME },
     { tag: 'meta', attr: 'property', key: 'og:type', content: 'website' },
