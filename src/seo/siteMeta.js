@@ -38,7 +38,7 @@ const PAGES = [
     path: '/',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    summary: 'Home page. Who SherpaTech.AI helps and how to get in touch.',
+    summary: 'Home page. What SherpaTech.AI does, four ways to get started, how it works with clients, and a contact form.',
     prerender: true,
     sitemap: true,
   },
@@ -47,7 +47,7 @@ const PAGES = [
     title: 'AI Services for Small Businesses: Strategy, Implementation, Training | SherpaTech.AI',
     description:
       'AI strategy consultation, AI implementation, and AI training and support for small and medium businesses. A roadmap matched to your goals and budget.',
-    summary: 'The three core services: AI strategy consultation, AI implementation, and AI training and support.',
+    summary: 'The three core services (AI strategy consultation, AI implementation, AI training and support), what each includes, and the phased approach for small businesses.',
     prerender: true,
     sitemap: true,
     services: [
@@ -122,7 +122,7 @@ const PAGES = [
     title: 'About SherpaTech.AI: Your Guide Through the AI Landscape',
     description:
       'SherpaTech.AI helps small and medium businesses navigate artificial intelligence with practical, affordable solutions that deliver real business value.',
-    summary: 'Who SherpaTech.AI is and how it works with small and medium businesses.',
+    summary: 'Who SherpaTech.AI is, founder Mark Meyerson, how the company works, and who it works with.',
     prerender: true,
     sitemap: true,
     pageType: 'AboutPage',
@@ -285,6 +285,7 @@ export function buildJsonLd(meta) {
         addressRegion: 'VA',
         addressCountry: 'US',
       },
+      founder: { '@type': 'Person', name: 'Mark Meyerson', jobTitle: 'Founder' },
       sameAs: ['https://www.linkedin.com/company/sherpatech-ai'],
     },
     {
