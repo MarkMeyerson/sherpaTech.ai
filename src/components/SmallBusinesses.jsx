@@ -139,7 +139,7 @@ export default function SmallBusinesses() {
 
       <div className="container mx-auto px-4">
         <div className="mb-12 text-center">
-          <h1 className="text-4xl font-bold text-[#1B365D] mb-4">Small Business AI Solutions</h1>
+          <h2 className="text-4xl font-bold text-[#1B365D] mb-4">Small Business AI Solutions</h2>
           <p className="text-xl text-[#2B517A] max-w-3xl mx-auto">
             Practical AI implementation strategies to help your small business thrive in the digital age.
           </p>

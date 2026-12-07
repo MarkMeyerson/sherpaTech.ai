@@ -112,3 +112,6 @@ export function Assessment() {
     </div>
   );
 }
+
+// App.jsx loads this page lazily, which needs a default export.
+export default Assessment;

@@ -32,9 +32,7 @@ const HOSTED_FORM_URL = 'https://40odiz.share-na2.hsforms.com/2iBYq0VT-SNioQNWDt
 const DEMO_PHONE_DISPLAY = '(202) 999-3475';
 const DEMO_PHONE_HREF = 'tel:+12029993475';
 
-const PAGE_TITLE = 'Pick how you want your phone answered | SherpaTech.AI';
-const PAGE_DESCRIPTION =
-  'You heard the voice agent demo. Choose what comes next: have it built for you, get coached while you build it, build it in a group, or just get the recording and the prompts.';
+// Title, description and social tags for this page live in src/seo/siteMeta.js.
 
 // Brand tokens
 const colors = {
@@ -524,22 +522,6 @@ const FAQ = [
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
-function setMeta(attr, key, content) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
-  const created = !el;
-  const previous = el ? el.getAttribute('content') : null;
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  el.setAttribute('content', content);
-  return () => {
-    if (created) el.remove();
-    else if (previous !== null) el.setAttribute('content', previous);
-  };
-}
-
 function readPathParam() {
   const value = new URLSearchParams(window.location.search).get('path');
   return PATHS.some((p) => p.key === value) ? value : '';
@@ -695,23 +677,6 @@ const Next = () => {
   useEffect(() => {
     if (paidCohort) track('next_cohort_paid');
   }, [paidCohort]);
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = PAGE_TITLE;
-    const cleanups = [
-      setMeta('name', 'description', PAGE_DESCRIPTION),
-      setMeta('property', 'og:title', PAGE_TITLE),
-      setMeta('property', 'og:description', PAGE_DESCRIPTION),
-      setMeta('property', 'og:url', 'https://sherpatech.ai/next'),
-      // Follow-up page for people who heard the demo. Keep it out of search results.
-      setMeta('name', 'robots', 'noindex, nofollow'),
-    ];
-    return () => {
-      document.title = previousTitle;
-      cleanups.forEach((fn) => fn());
-    };
-  }, []);
 
   const scrollTo = (id) => {
     const el = document.getElementById(id);

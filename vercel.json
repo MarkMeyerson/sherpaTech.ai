@@ -71,8 +71,12 @@
       "destination": "/prep.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/"
+      "source": "/training-app/:path+",
+      "destination": "/training-app/index.html"
+    },
+    {
+      "source": "/:rep/one-pager/:product",
+      "destination": "/:rep/one-pager/index.html"
     }
   ],
   "env": {

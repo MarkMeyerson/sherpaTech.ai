@@ -1,37 +1,101 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import React, { Suspense, lazy, useState } from 'react';
+import { BrowserRouter, Routes, Route, matchRoutes } from 'react-router-dom';
 import { ThemeProvider } from 'styled-components';
-import { Routes, Route } from "react-router-dom";
 import { REPS } from './data/reps';
 import { theme } from "./utils/theme";
 import './index.css';
 import ErrorBoundary from './components/ErrorBoundary';
+import Seo from './seo/Seo';
 
 // Core components (loaded immediately)
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
+// A lazy page that can also be loaded ahead of time. Once a page's code has arrived it renders
+// straight away with no loading spinner. Two callers rely on that: the build, which renders
+// each page to static HTML, and main.jsx, which loads the current page before it replaces that
+// static HTML so the visitor never sees a spinner in between.
+function lazyPage(factory) {
+  let Loaded = null;
+  let pending = null;
+  const load = () => {
+    if (!pending) {
+      pending = factory().then((module) => {
+        Loaded = module.default;
+        return module;
+      });
+    }
+    return pending;
+  };
+  const Lazy = lazy(load);
+  const Page = (props) => {
+    // Decided once per mount, so a page never remounts (and loses form input) just because
+    // its code finished loading.
+    const [Component] = useState(() => Loaded || Lazy);
+    return <Component {...props} />;
+  };
+  Page.preload = load;
+  return Page;
+}
+
 // Lazy loaded components (split into chunks)
-const ClaudeCohort = lazy(() => import('./components/ClaudeCohort'));
-const Home = lazy(() => import('./components/Home'));
-const Services = lazy(() => import('./components/Services'));
-const About = lazy(() => import('./components/About'));
-const SherpaSkill = lazy(() => import('./components/SherpaSkill'));
-const TrainingPlan = lazy(() => import('./components/TrainingPlan'));
-const SmallBusinesses = lazy(() => import('./components/SmallBusinesses'));
-const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
-const TermsOfService = lazy(() => import('./components/TermsOfService'));
-const ContactPage = lazy(() => import('./components/ContactPage'));
-const HubSpotForm = lazy(() => import('./components/HubSpotForm'));
-const Assessment = lazy(() => import('./features/assessment/components/Assessment'));
-const TrainingApp = lazy(() => import('./components/TrainingApp'));
-const OurWhyStatement = lazy(() => import('./components/OurWhyStatement'));
-const VoiceAI = lazy(() => import('./components/VoiceAI'));
-const CosSprint = lazy(() => import('./components/CosSprint'));
-const October7 = lazy(() => import('./components/October7'));
-const Next = lazy(() => import('./components/Next'));
-const RepPage = lazy(() => import('./components/RepPage'));
-const OnePager = lazy(() => import('./components/OnePager'));
+const ClaudeCohort = lazyPage(() => import('./components/ClaudeCohort'));
+const Home = lazyPage(() => import('./components/Home'));
+const Services = lazyPage(() => import('./components/Services'));
+const About = lazyPage(() => import('./components/About'));
+const SherpaSkill = lazyPage(() => import('./components/SherpaSkill'));
+const TrainingPlan = lazyPage(() => import('./components/TrainingPlan'));
+const SmallBusinesses = lazyPage(() => import('./components/SmallBusinesses'));
+const PrivacyPolicy = lazyPage(() => import('./components/PrivacyPolicy'));
+const TermsOfService = lazyPage(() => import('./components/TermsOfService'));
+const ContactPage = lazyPage(() => import('./components/ContactPage'));
+const Assessment = lazyPage(() => import('./features/assessment/components/Assessment'));
+const TrainingApp = lazyPage(() => import('./components/TrainingApp'));
+const OurWhyStatement = lazyPage(() => import('./components/OurWhyStatement'));
+const VoiceAI = lazyPage(() => import('./components/VoiceAI'));
+const CosSprint = lazyPage(() => import('./components/CosSprint'));
+const October7 = lazyPage(() => import('./components/October7'));
+const Next = lazyPage(() => import('./components/Next'));
+const RepPage = lazyPage(() => import('./components/RepPage'));
+const OnePager = lazyPage(() => import('./components/OnePager'));
+const NotFound = lazyPage(() => import('./components/NotFound'));
+
+// Every page on the site. Titles, descriptions and search settings for these paths live in
+// src/seo/siteMeta.js.
+const ROUTES = [
+  { path: '/claude-cohort', Component: ClaudeCohort },
+  { path: '/voice-ai', Component: VoiceAI },
+  { path: '/cos', Component: CosSprint },
+  { path: '/october-7', Component: October7 },
+  { path: '/next', Component: Next },
+  ...Object.values(REPS).flatMap((rep) => [
+    { path: `/${rep.slug}`, Component: RepPage, props: { rep } },
+    { path: `/${rep.slug}/one-pager`, Component: OnePager, props: { rep } },
+    { path: `/${rep.slug}/one-pager/:product`, Component: OnePager, props: { rep } },
+  ]),
+  { path: '/', Component: Home },
+  { path: '/services', Component: Services },
+  { path: '/about', Component: About },
+  { path: '/contact', Component: ContactPage },
+  { path: '/small-businesses', Component: SmallBusinesses },
+  { path: '/sherpaskill', Component: SherpaSkill },
+  { path: '/training', Component: TrainingPlan },
+  { path: '/privacy', Component: PrivacyPolicy },
+  { path: '/privacy-policy', Component: PrivacyPolicy },
+  { path: '/terms', Component: TermsOfService },
+  { path: '/terms-of-service', Component: TermsOfService },
+  { path: '/assessment', Component: Assessment },
+  { path: '/training-app/*', Component: TrainingApp },
+  { path: '/our-why', Component: OurWhyStatement },
+  { path: '*', Component: NotFound },
+];
+
+// Loads the code for whichever page answers this address.
+export function preloadRoute(pathname) {
+  const matches = matchRoutes(ROUTES.map(({ path }) => ({ path })), pathname) || [];
+  const matched = matches.length ? ROUTES.find((r) => r.path === matches[matches.length - 1].route.path) : null;
+  return matched ? matched.Component.preload() : Promise.resolve();
+}
 
 // Loading component
 const LoadingSpinner = () => (
@@ -40,51 +104,37 @@ const LoadingSpinner = () => (
   </div>
 );
 
-const App = () => {
+// The whole site minus the router, so the build can render it for a fixed address
+// (src/entry-server.jsx) and the browser can render it for the live one.
+export const AppShell = () => {
   return (
     <ThemeProvider theme={theme}>
-      <BrowserRouter>
-        <ErrorBoundary>
-          <div className="min-h-screen">
-            <Navbar />
-            <main style={{ minHeight: 'calc(100vh - 140px)' }}>
-              <Suspense fallback={<LoadingSpinner />}>
-                <Routes>
-                  <Route path="/claude-cohort" element={<ClaudeCohort />} />
-                  <Route path="/voice-ai" element={<VoiceAI />} />
-                  <Route path="/cos" element={<CosSprint />} />
-                  <Route path="/october-7" element={<October7 />} />
-                  <Route path="/next" element={<Next />} />
-                  {Object.values(REPS).map((rep) => (
-                    <React.Fragment key={rep.slug}>
-                      <Route path={`/${rep.slug}`} element={<RepPage rep={rep} />} />
-                      <Route path={`/${rep.slug}/one-pager`} element={<OnePager rep={rep} />} />
-                      <Route path={`/${rep.slug}/one-pager/:product`} element={<OnePager rep={rep} />} />
-                    </React.Fragment>
-                  ))}
-                  <Route path="/" element={<Home />} />
-                  <Route path="/services" element={<Services />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/small-businesses" element={<SmallBusinesses />} />
-                  <Route path="/sherpaskill" element={<SherpaSkill />} />
-                  <Route path="/training" element={<TrainingPlan />} />
-                  <Route path="/privacy" element={<PrivacyPolicy />} />
-                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                  <Route path="/terms" element={<TermsOfService />} />
-                  <Route path="/terms-of-service" element={<TermsOfService />} />
-                  <Route path="/assessment" element={<Assessment />} />
-                  <Route path="/training-app/*" element={<TrainingApp />} />
-                  <Route path="/our-why" element={<OurWhyStatement />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <Footer />
+      <Seo />
+      <ErrorBoundary>
+        <div className="min-h-screen">
+          <Navbar />
+          <main style={{ minHeight: 'calc(100vh - 140px)' }}>
+            <Suspense fallback={<LoadingSpinner />}>
+              <Routes>
+                {ROUTES.map(({ path, Component, props }) => (
+                  <Route key={path} path={path} element={<Component {...props} />} />
+                ))}
+              </Routes>
+            </Suspense>
+          </main>
+          <Footer />
 
-          </div>
-        </ErrorBoundary>
-      </BrowserRouter>
+        </div>
+      </ErrorBoundary>
     </ThemeProvider>
+  );
+};
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
   );
 }
 

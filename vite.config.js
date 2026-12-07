@@ -33,6 +33,11 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 500 // Stricter limit
   },
+  // The build-time render (src/entry-server.jsx) runs in Node. Bundling styled-components into
+  // it avoids Node's CommonJS import rules, under which `styled.div` is not a function.
+  ssr: {
+    noExternal: ['styled-components']
+  },
   optimizeDeps: {
     force: true,
     include: ['react', 'react-dom', 'react-router-dom', 'styled-components']

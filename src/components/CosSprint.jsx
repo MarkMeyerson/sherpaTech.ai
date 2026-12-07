@@ -8,11 +8,7 @@ const HUBSPOT_REGION = 'na2';
 const COS_FORM_ID = '003a5b6e-d96a-4016-91b1-ced5ba6ef4af';
 const FORM_READY = COS_FORM_ID && !COS_FORM_ID.startsWith('TODO_');
 
-const PAGE_TITLE = 'The COS Sprint | SherpaTech.AI + TechClear';
-const PAGE_DESCRIPTION =
-  'A four-week, small-group cohort that helps you build an AI chief of staff that briefs you, drafts for you, and keeps you on track. $300. Starts October 2026.';
-const PAGE_URL = 'https://sherpatech.ai/cos';
-const OG_IMAGE = 'https://sherpatech.ai/mountain-ai.jpg';
+// Title, description and social tags for this page live in src/seo/siteMeta.js.
 
 // Site brand colors (same palette as ClaudeCohort)
 const colors = {
@@ -579,24 +575,6 @@ const FAQ = [
   },
 ];
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function setMeta(attr, key, content) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
-  const created = !el;
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  const previous = el.getAttribute('content');
-  el.setAttribute('content', content);
-  return () => {
-    if (created) el.remove();
-    else if (previous !== null) el.setAttribute('content', previous);
-  };
-}
-
 // ── HubSpot form ─────────────────────────────────────────────────────────────
 
 const CosForm = () => {
@@ -656,24 +634,6 @@ const CosForm = () => {
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 const CosSprint = () => {
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = PAGE_TITLE;
-    const cleanups = [
-      setMeta('name', 'description', PAGE_DESCRIPTION),
-      setMeta('property', 'og:title', PAGE_TITLE),
-      setMeta('property', 'og:description', PAGE_DESCRIPTION),
-      setMeta('property', 'og:image', OG_IMAGE),
-      setMeta('property', 'og:url', PAGE_URL),
-      setMeta('property', 'og:type', 'website'),
-      setMeta('name', 'twitter:card', 'summary_large_image'),
-    ];
-    return () => {
-      document.title = previousTitle;
-      cleanups.forEach((fn) => fn());
-    };
-  }, []);
-
   const scrollToForm = (e) => {
     e.preventDefault();
     const el = document.getElementById('save-your-spot');

@@ -428,7 +428,6 @@ const VoiceAI = () => {
   const [formOpen, setFormOpen] = useState(false);
 
   useEffect(() => {
-    document.title = "Voice AI | SherpaTech.AI";
     trackCta('page_view_voice_ai');
   }, []);
 

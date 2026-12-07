@@ -13,11 +13,7 @@ const HUBSPOT_REGION = 'na2';
 const OCT7_FORM_ID = 'c3e1d92f-f311-41dd-a266-bf3d1812fa43';
 const FORM_READY = OCT7_FORM_ID && !OCT7_FORM_ID.startsWith('TODO_');
 
-const PAGE_TITLE = 'Build a Voice AI Agent Live | Free Workshop Oct 7, AWS Skills Center | SherpaTech.AI';
-const PAGE_DESCRIPTION =
-  'Free evening workshop for small business and nonprofit leaders. Watch two AI phone agents get built from scratch and tested live, then leave with the prompts to build your own. October 7, AWS Skills Center, Crystal City.';
-const PAGE_URL = 'https://sherpatech.ai/october-7';
-const OG_IMAGE = 'https://sherpatech.ai/og-october-7.png';
+// Title, description and social tags for this page live in src/seo/siteMeta.js.
 
 const MEETUP_URL = 'https://www.meetup.com/ai-innovators-network-tysons-meetup-dc-nova-md/events/316513253/';
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=AWS+Skills+Center+1550-G+Crystal+Drive+Arlington+VA+22202';
@@ -582,24 +578,6 @@ const FAQ = [
   },
 ];
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function setMeta(attr, key, content) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
-  const created = !el;
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  const previous = el.getAttribute('content');
-  el.setAttribute('content', content);
-  return () => {
-    if (created) el.remove();
-    else if (previous !== null) el.setAttribute('content', previous);
-  };
-}
-
 // ── HubSpot form ─────────────────────────────────────────────────────────────
 
 const HS_SCRIPT_SRC = 'https://js-na2.hsforms.net/forms/embed/v2.js';
@@ -663,27 +641,6 @@ const RegistrationForm = () => {
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 const October7 = () => {
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = PAGE_TITLE;
-    const cleanups = [
-      setMeta('name', 'description', PAGE_DESCRIPTION),
-      setMeta('property', 'og:title', PAGE_TITLE),
-      setMeta('property', 'og:description', PAGE_DESCRIPTION),
-      setMeta('property', 'og:image', OG_IMAGE),
-      setMeta('property', 'og:url', PAGE_URL),
-      setMeta('property', 'og:type', 'website'),
-      setMeta('name', 'twitter:card', 'summary_large_image'),
-      setMeta('name', 'twitter:title', PAGE_TITLE),
-      setMeta('name', 'twitter:description', PAGE_DESCRIPTION),
-      setMeta('name', 'twitter:image', OG_IMAGE),
-    ];
-    return () => {
-      document.title = previousTitle;
-      cleanups.forEach((fn) => fn());
-    };
-  }, []);
-
   const scrollToForm = (e) => {
     e.preventDefault();
     const el = document.getElementById('register');

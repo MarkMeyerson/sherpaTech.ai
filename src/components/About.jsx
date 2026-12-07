@@ -6,7 +6,7 @@ const About = () => {
     <section id="about" className="bg-pearl-white py-20">
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold text-navy-blue mb-6 text-center">About SherpaTech.Ai</h2>
+          <h1 className="text-3xl font-bold text-navy-blue mb-6 text-center">About SherpaTech.Ai</h1>
           <p className="text-lg mb-4">
             At SherpaTech.Ai, we are your trusted guides through the complex AI landscape.
             Just as a sherpa guides mountaineers through challenging terrain, we help small and
