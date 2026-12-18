@@ -67,8 +67,6 @@ const VERSIONS = {
     headline: 'Every call answered. Every lead captured.',
     lead: 'An AI receptionist for your business, or a personal assistant for your own line. Set up by SherpaTech.AI, built by hand.',
     does: PRODUCTS.receptionist.does,
-    qr: '/qr/omer-one-pager.svg',
-    pdf: '2026-10-23-omer-one-pager.pdf',
   },
   receptionist: {
     key: 'receptionist',
@@ -77,8 +75,6 @@ const VERSIONS = {
     headline: PRODUCTS.receptionist.headline,
     lead: PRODUCTS.receptionist.lead,
     does: PRODUCTS.receptionist.does,
-    qr: '/qr/omer-one-pager-receptionist.svg',
-    pdf: '2026-10-23-omer-one-pager-receptionist.pdf',
   },
   assistant: {
     key: 'assistant',
@@ -87,10 +83,12 @@ const VERSIONS = {
     headline: PRODUCTS.assistant.headline,
     lead: PRODUCTS.assistant.lead,
     does: PRODUCTS.assistant.does,
-    qr: '/qr/omer-one-pager-assistant.svg',
-    pdf: '2026-10-23-omer-one-pager-assistant.pdf',
   },
 };
+
+// The QR code is made per rep and per version by scripts/reps/make-one-pager.mjs and lives in
+// public/qr. It points at the rep page with print utm tags.
+const qrSrc = (rep, version) => `/qr/${rep.slug}-one-pager${version.key === 'both' ? '' : `-${version.key}`}.svg`;
 
 // ── Print setup ──────────────────────────────────────────────────────────────
 
@@ -615,7 +613,7 @@ const OnePager = ({ rep }) => {
               <div className="hint">Call the demo line and ask it anything. A chiropractic practice in Virginia runs on it today.</div>
             </Demo>
             <QrBox>
-              <img src={version.qr} alt={`QR code for sherpatech.ai/${rep.slug}`} />
+              <img src={qrSrc(rep, version)} alt={`QR code for sherpatech.ai/${rep.slug}`} />
               <div className="caption">Scan to get a quote</div>
               <div className="url">sherpatech.ai/{rep.slug}</div>
             </QrBox>
