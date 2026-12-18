@@ -15,12 +15,16 @@
  *   3. Deal properties sales_rep, commission_amount, commission_status, commission_paid_date
  *   4. Form "Rep Lead: Omer" (sales_rep hidden, preset to Omer Polanco) for sherpatech.ai/omer
  *   5. Form "Rep Lead Registration" (sales_rep visible) for reps to register leads they meet
- *   6. Marks Omer's own contact as non-marketing so he never gets prospect emails
+ *   6. Only with --omer-contact: marks Omer's own contact as non-marketing
  *
- * Adding a rep later: add the name to REP_OPTIONS and an entry to REP_FORMS, rerun.
+ * Adding a rep later: add the name to the end of REP_OPTIONS and an entry to REP_FORMS, rerun.
+ * The rerun adds the dropdown option on contacts and deals, creates the rep's form, and adds
+ * the rep to the visible dropdown on "Rep Lead Registration". Other reps' forms are left alone.
  */
 
 const DRY_RUN = process.argv.includes('--dry-run');
+// Step 6 changes Omer's own contact, so it only runs when asked for by name.
+const OMER_CONTACT_STEP = process.argv.includes('--omer-contact');
 const TOKEN = process.env.HUBSPOT_PRIVATE_APP_TOKEN;
 if (!TOKEN && !DRY_RUN) {
   console.error('HUBSPOT_PRIVATE_APP_TOKEN is not set. Aborting. (Use --dry-run to preview without it.)');
@@ -36,7 +40,8 @@ const GROUP_NAME = 'sales_rep_program';
 const GROUP_LABEL = 'Sales Rep Program';
 
 // Internal value and label are the same so the page can send the display name as the value.
-const REP_OPTIONS = ['Direct', 'Omer Polanco', 'Dr. Tom Campbell'];
+// New reps go at the end. Never remove or reorder: existing records hold these values.
+const REP_OPTIONS = ['Direct', 'Omer Polanco', 'Dr. Tom Campbell', 'Julien Fort'];
 const COMMISSION_STATUS_OPTIONS = ['Not owed', 'Owed', 'Paid'];
 
 // Reused from the /next form so the answer lands on the same contact property.
@@ -49,6 +54,7 @@ const OMER_EMAIL = 'djomerdmv@gmail.com';
 // One entry per rep page. The page posts to this form with sales_rep preset.
 const REP_FORMS = [
   { formName: 'Rep Lead: Omer', rep: 'Omer Polanco', thankYou: 'Got it. Mark will reach out within one business day. Omer will check in too.' },
+  { formName: 'Rep Lead: Julien', rep: 'Julien Fort', thankYou: 'Got it. Mark will reach out within one business day. Julien will check in too.' },
 ];
 const REGISTRATION_FORM_NAME = 'Rep Lead Registration';
 const REGISTRATION_THANK_YOU = 'Lead registered. Mark gets an email and follows up within one business day.';
@@ -307,6 +313,42 @@ async function findFormByName(name) {
 
 const editorUrl = (id) => `https://app.hubspot.com/forms/${PORTAL_ID}/editor/${id}/edit/form`;
 
+// The forms API does not return share links, but they are derived from the form id: the id's
+// 16 bytes in URL-safe base64, then this portal's suffix (the same on every form's link).
+const SHARE_SUFFIX = '40odiz';
+const hostedUrl = (id) =>
+  `https://share-na2.hsforms.com/1${Buffer.from(id.replace(/-/g, ''), 'hex').toString('base64url')}${SHARE_SUFFIX}`;
+
+// The registration form keeps its own copy of the sales_rep options, so a new rep has to be
+// added to it as well as to the property. Appends what is missing and changes nothing else.
+async function ensureRegistrationOptions() {
+  if (DRY_RUN) {
+    summary.registration = `would add any of [${REP_OPTIONS.join(' | ')}] missing from the visible sales_rep dropdown`;
+    return;
+  }
+  const found = await findFormByName(REGISTRATION_FORM_NAME);
+  if (!found) {
+    summary.warnings.push(`Form "${REGISTRATION_FORM_NAME}" not found, so its dropdown was not checked.`);
+    return;
+  }
+  const form = await api('GET', `${FORMS_PATHS[0]}${found.id}`);
+  const repField = form.fieldGroups.flatMap((g) => g.fields).find((f) => f.name === 'sales_rep');
+  if (!repField || !Array.isArray(repField.options)) {
+    summary.warnings.push(`Form "${REGISTRATION_FORM_NAME}" has no sales_rep dropdown. Add the rep in the form editor.`);
+    return;
+  }
+  const have = new Set(repField.options.map((o) => o.value));
+  const missing = REP_OPTIONS.filter((label) => !have.has(label));
+  if (missing.length) {
+    missing.forEach((label, i) => repField.options.push({ label, value: label, displayOrder: have.size + i, description: '' }));
+    await api('PATCH', `${FORMS_PATHS[0]}${found.id}`, { fieldGroups: form.fieldGroups });
+    log('5', `Added ${missing.join(', ')} to the "${REGISTRATION_FORM_NAME}" dropdown`);
+  }
+  const after = await api('GET', `${FORMS_PATHS[0]}${found.id}`);
+  const options = after.fieldGroups.flatMap((g) => g.fields).find((f) => f.name === 'sales_rep').options.map((o) => o.value);
+  summary.registration = `${missing.length ? `added ${missing.join(', ')}` : 'nothing to add'}; dropdown now offers ${options.join(' | ')}`;
+}
+
 async function ensureForm(name, variants, purpose) {
   if (DRY_RUN) {
     const v = variants[0];
@@ -316,7 +358,7 @@ async function ensureForm(name, variants, purpose) {
   }
   const existing = await findFormByName(name);
   if (existing) {
-    summary.forms.push({ name, purpose, id: existing.id, status: 'exists', editor: editorUrl(existing.id) });
+    summary.forms.push({ name, purpose, id: existing.id, status: 'exists', hosted: hostedUrl(existing.id), editor: editorUrl(existing.id) });
     log('4', `Form "${name}" exists: ${existing.id}`);
     return;
   }
@@ -329,7 +371,7 @@ async function ensureForm(name, variants, purpose) {
         try {
           const created = await api('POST', path, body);
           const note = withNotify ? '' : ' (without notifyRecipients; set notifications in the form editor)';
-          summary.forms.push({ name, purpose, id: created.id, status: `created via ${path}, ${v.style}${note}`, editor: editorUrl(created.id) });
+          summary.forms.push({ name, purpose, id: created.id, status: `created via ${path}, ${v.style}${note}`, hosted: hostedUrl(created.id), editor: editorUrl(created.id) });
           if (!withNotify) summary.warnings.push(`Form "${name}": notifications to ${NOTIFY_EMAIL} could not be set via API. Set them in the form editor.`);
           log('4', `Created form "${name}": ${created.id}`);
           return;
@@ -391,15 +433,16 @@ function report() {
   console.log('');
   printTable(propRows, ['object', 'internal name', 'status']);
   console.log('');
-  printTable(summary.forms, DRY_RUN ? ['name', 'purpose', 'status', 'fields'] : ['name', 'purpose', 'id', 'status', 'editor']);
-  console.log('\nOmer contact:', JSON.stringify(summary.omer));
+  printTable(summary.forms, DRY_RUN ? ['name', 'purpose', 'status', 'fields'] : ['name', 'id', 'status', 'hosted', 'editor']);
+  console.log('\nRep Lead Registration dropdown:', summary.registration || 'not checked');
+  console.log('Omer contact:', OMER_CONTACT_STEP ? JSON.stringify(summary.omer) : 'not touched (pass --omer-contact to run that step)');
   if (summary.warnings.length) {
     console.log('\nWarnings:');
     summary.warnings.forEach((w) => console.log(' - ' + w));
   }
   if (!DRY_RUN) {
-    console.log('\nHosted form links: open each editor link above, Share, copy the link. The API does not return them.');
-    console.log('Paste the "Rep Lead: Omer" form id into src/data/reps.js (formId) and the hosted link into hostedFormUrl.');
+    console.log('\nHosted links are derived from the form id. Open each one once to confirm it loads.');
+    console.log('Paste a new rep form id into src/data/reps.js (formId) and its hosted link into hostedFormUrl.');
   }
 }
 
@@ -413,7 +456,8 @@ function report() {
     }
     for (const rf of REP_FORMS) await ensureForm(rf.formName, repLeadVariants(rf), `sherpatech.ai page for ${rf.rep}`);
     await ensureForm(REGISTRATION_FORM_NAME, registrationVariants(), 'reps register leads they meet in person');
-    await markOmerNonMarketing();
+    await ensureRegistrationOptions();
+    if (OMER_CONTACT_STEP) await markOmerNonMarketing();
   } catch (err) {
     console.error('FATAL:', err.message);
     summary.warnings.push(`FATAL: ${err.message}`);
