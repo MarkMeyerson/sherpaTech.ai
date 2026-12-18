@@ -9,6 +9,7 @@ Reps never get a HubSpot login. Credit is stamped on the contact by a hidden for
 | Rep | Page | Form | Commission |
 |---|---|---|---|
 | Omer Polanco | https://sherpatech.ai/omer | Rep Lead: Omer | $250 per paid AI Receptionist setup, $100 per paid Personal Assistant setup |
+| Julien Fort | https://sherpatech.ai/julien | Rep Lead: Julien | Same deal as Omer. See the Julien section at the end. |
 
 ## How to rerun or add a rep
 
@@ -17,7 +18,7 @@ node scripts/hubspot/setup-rep-program.mjs --dry-run      # preview, no token ne
 HUBSPOT_PRIVATE_APP_TOKEN=... node scripts/hubspot/setup-rep-program.mjs
 ```
 
-The script is idempotent. To add a rep: add the name to `REP_OPTIONS` and an entry to `REP_FORMS` in the script, rerun, then add the rep to `src/data/reps.js`. No component changes.
+The script is idempotent. To add a rep: add the name to the end of `REP_OPTIONS` and an entry to `REP_FORMS` in the script, rerun, then add the rep to `src/data/reps.js` with the form id and hosted link the script prints. No component changes. Check the page with `node scripts/qa/rep-page.mjs <slug>`.
 
 ## HubSpot reference (portal 243001979)
 
@@ -125,3 +126,78 @@ Not deleted. Mark removes it by hand.
 1. Delete test contact 575684944594 when done.
 2. Set Omer's contact to non-marketing by hand (Actions, Set as non-marketing).
 3. Send the "Rep Lead Registration" hosted link to Omer to bookmark on his phone.
+
+## Julien
+
+Second rep, added 2026-12-17. Same deal and same page as Omer. Built on branch `rep-julien`.
+
+### What was added in HubSpot (portal 243001979)
+
+Run on 2026-12-17 with `node scripts/hubspot/setup-rep-program.mjs`. A second run reported everything as existing and changed nothing.
+
+| Item | Internal name or id | What happened |
+|---|---|---|
+| Contact property option | `sales_rep` = `Julien Fort` | Added to the end. Options are now Direct, Omer Polanco, Dr. Tom Campbell, Julien Fort. |
+| Deal property option | `sales_rep` = `Julien Fort` | Added to the end. Same four options. |
+| Form "Rep Lead: Julien" | `01b904a6-c9e8-4fbe-b8f1-52580281d396` | Created. Read back and compared field by field with "Rep Lead: Omer": identical apart from the rep name. |
+| Form "Rep Lead Registration" | `926fd634-4874-423e-8761-e3ac4171fcf5` | Julien Fort added to the visible `sales_rep` dropdown. Nothing else on the form changed. |
+| Form "Rep Lead: Omer" | `6e3ffc95-6c87-49d7-977e-1b4dba01c6af` | Not touched. |
+| Omer's contact | 565662794469 | Not touched. That step now runs only with `--omer-contact`. |
+| Julien as a contact | none | Not created. He is not in HubSpot as a contact. |
+
+### Forms
+
+| Form | Fields | Form id | Hosted link | Editor |
+|---|---|---|---|---|
+| Rep Lead: Julien | `firstname`, `lastname`, `email` (required), `phone`, `company`, `voice_ai__what_to_handle`, `sales_rep` (hidden, Julien Fort), `rep_intro_date` (hidden, set by the page) | 01b904a6-c9e8-4fbe-b8f1-52580281d396 | https://share-na2.hsforms.com/1AbkEpsnoT7648VJYAoHTlg40odiz | https://app.hubspot.com/forms/243001979/editor/01b904a6-c9e8-4fbe-b8f1-52580281d396/edit/form |
+| Rep Lead Registration | same fields, `sales_rep` visible and required, `rep_intro_date` visible | 926fd634-4874-423e-8761-e3ac4171fcf5 | https://share-na2.hsforms.com/1km_WNEh0Qj6HYeOsQXH89Q40odiz | https://app.hubspot.com/forms/243001979/editor/926fd634-4874-423e-8761-e3ac4171fcf5/edit/form |
+
+Settings on "Rep Lead: Julien": classic form, no CAPTCHA, notifications to mark@sherpatech.ai, thank-you message "Got it. Mark will reach out within one business day. Julien will check in too."
+
+Hosted links no longer need copying from the editor. The script prints them. A link is `https://share-na2.hsforms.com/1`, then the form id's 16 bytes in URL-safe base64, then `40odiz`. The rule reproduces both of the older links exactly.
+
+### The page
+
+| Item | Value |
+|---|---|
+| Page | https://sherpatech.ai/julien |
+| Link Julien shares | https://sherpatech.ai/julien?utm_source=rep&utm_medium=referral&utm_campaign=julien |
+| Common misspelling | /julian redirects to /julien (`vercel.json`). The redirect runs on Vercel only, not in the local preview. |
+| Config | `julien` entry in `src/data/reps.js` |
+| Demo line | (202) 999-3475, shared with Omer |
+| Photo | placeholder initials (JF) until he sends one |
+| One-pager | not built yet. /julien/one-pager is not routed, because the one-pager prints a QR code made per rep and only Omer's exist. |
+
+Adding Julien needed no change to `RepPage.jsx`. Two small routing changes went with it: `src/App.jsx` and `src/seo/siteMeta.js` now create the one-pager routes only for a rep that has an `onePagers` list. Without that, /julien/one-pager would have shown Omer's QR code.
+
+### QA on /julien, 2026-12-17 (local preview of the production build)
+
+Playwright with Edge, `scripts/qa/rep-page.mjs julien`. 45 checks, all pass. The same script run for `omer` also passes 45 of 45. Every HubSpot post in this script is intercepted, so no live submission has been made yet.
+
+| Check | 390x844 | 1366x900 |
+|---|---|---|
+| No horizontal scroll, 16px gutter at phone width | Pass | Pass |
+| Pill and hero subhead read "Julien Fort sent you here" | Pass | Pass |
+| About card: Julien Fort, "Your contact, Arlington", his bio | Pass | Pass |
+| No other rep's name anywhere on the page | Pass | Pass |
+| Tap-to-call links point at tel:+12029993475 | Pass | Pass |
+| Booking button, prices, minutes note, three FAQs | Pass | Pass |
+| noindex, nofollow meta tag | Pass | Pass |
+| No em dashes, vendor names, SMS, texting, or per-minute price in the rendered page | Pass | Pass |
+| Empty email blocks submit, nothing posted | Pass | Pass |
+| Failed post shows the fallback with Julien's hosted form link | Pass | Pass |
+| Success message "Got it. Mark will reach out within one business day. Julien will check in too." | Pass (mocked post) | |
+| Post goes to form 01b904a6..., with sales_rep = Julien Fort, rep_intro_date = today at midnight UTC in ms, pageUri keeping all three utm values, pageName set | Pass | |
+| /julien/one-pager is not routed | Pass | |
+
+Screenshots: `screenshots/julien-phone.png`, `julien-desktop.png`, `julien-390x844-fallback.png`, `julien-1366x900-fallback.png`, `julien-390x844-success.png`.
+
+Lint: `npm run lint` reports 45 problems on master before this work and the same 45 after it. None are in lines this work changed. Production build passes.
+
+### Still to do for Julien
+
+1. One real test submission through /julien (test+julien@sherpatech.ai, "ZZ Test Business") and a check of the contact in HubSpot.
+2. Confirm /julian redirects, on a Vercel preview or after deploy.
+3. Record the form id and hosted link in the Notion hub, "Update 2026-12-17".
+4. One-pager and PDF, with a QR code to his print link.
+5. His photo.
