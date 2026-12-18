@@ -166,7 +166,7 @@ Hosted links no longer need copying from the editor. The script prints them. A l
 | Config | `julien` entry in `src/data/reps.js` |
 | Demo line | (202) 999-3475, shared with Omer |
 | Photo | placeholder initials (JF) until he sends one |
-| One-pager | not built yet. /julien/one-pager is not routed, because the one-pager prints a QR code made per rep and only Omer's exist. |
+| One-pager | /julien/one-pager, with /receptionist and /assistant versions. See "Julien's one-pager" below. |
 
 Adding Julien needed no change to `RepPage.jsx`. Two small routing changes went with it: `src/App.jsx` and `src/seo/siteMeta.js` now create the one-pager routes only for a rep that has an `onePagers` list. Without that, /julien/one-pager would have shown Omer's QR code.
 
@@ -268,7 +268,48 @@ To run the checks against production: set `QA_ORIGIN=https://www.sherpatech.ai` 
 ### Still to do for Julien
 
 1. Done 2026-12-17: pushed, /julien loads and /julian redirects on the live site.
+   Done 2026-12-17: one-pager and PDFs built. They reach the live site with the next push.
 2. Remove test contacts 626569437938 and 626403450604 in HubSpot.
 3. Record the form id and hosted link in the Notion hub, "Update 2026-12-17".
-4. One-pager and PDF, with a QR code to his print link.
-5. His photo.
+4. His photo.
+
+### Julien's one-pager, 2026-12-17
+
+The one-pager now works for any rep in `src/data/reps.js`. `OnePager.jsx` used to name Omer's QR files directly; it now builds the path from the rep's slug (`/qr/<slug>-one-pager[-receptionist|-assistant].svg`). Omer's files already had those names, so his three sheets are unchanged: each still loads his own QR code and names only him.
+
+| Version | Page | PDF | QR code points at |
+|---|---|---|---|
+| Both products | /julien/one-pager | 2026-12-17-julien-one-pager.pdf | https://sherpatech.ai/julien?utm_source=rep&utm_medium=print&utm_campaign=julien |
+| AI Receptionist | /julien/one-pager/receptionist | 2026-12-17-julien-one-pager-receptionist.pdf | the same link plus `&utm_content=receptionist` |
+| Personal AI Assistant | /julien/one-pager/assistant | 2026-12-17-julien-one-pager-assistant.pdf | the same link plus `&utm_content=assistant` |
+
+Each sheet is one page, 8.5 by 11 inches, with the headline, three lines on what it does, the price cards, the demo number (202) 999-3475, the QR code, and Julien Fort, Arlington, Julienf578@gmail.com, (703) 582-0277.
+
+Where the PDFs are:
+
+| Place | Why |
+|---|---|
+| `public/one-pagers/` in the repo | Served by the site. /julien links all three under "Take it with you". |
+| `sales/` in the repo | Same convention as Omer's. |
+| `OneDrive - SherpaTech.AI\Documents\ClaudeCoWork\projects\SherpaTech-Marketing\sales\` | The project folder. All three copied there. |
+
+Omer's PDFs were exported on 2026-10-23 and have only ever been in the repo (`public/one-pagers/` and `sales/`), never in the project folder. That is why they could not be found there.
+
+How to make these for the next rep: `scripts/reps/make-one-pager.mjs`. The steps are at the top of the file. `qr <slug>` writes the three QR codes, `pdf <slug> <date> [folder]` prints the three PDFs and screenshots.
+
+Checks:
+
+| Check | Result |
+|---|---|
+| QR generator proven against the originals | Run for `omer`, it reproduces his three existing QR files with no content difference, so the link each code carries is known. Julien's were made by the same run with only the slug changed. |
+| Each PDF | One page, 612 by 792 points (8.5 by 11 inches) |
+| Text in the PDF | Read back: Julien's name, pill, prices, demo number, contact line. No other rep named. |
+| QR image on each sheet | Loaded, and the file for that rep and version |
+| Omer's three sheets | Still load his own QR codes, name Omer, do not mention Julien |
+| `scripts/qa/rep-page.mjs` | julien 45 of 45 (now with three PDF links), omer 45 of 45 |
+| Copy scan of the one-pager bundle and `dist/julien` | Zero hits |
+| Lint on changed files, production build | Pass |
+
+Not done: nobody has scanned the printed code with a phone yet. Worth one scan before printing a stack.
+
+Screenshots: `screenshots/julien-one-pager-both.png`, `-receptionist.png`, `-assistant.png`.
