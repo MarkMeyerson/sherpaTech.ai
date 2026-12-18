@@ -247,9 +247,27 @@ Outside the rep pages, and not changed by this work: em dashes exist in `ClaudeC
 
 sherpatech.ai without www answers every path with a 308 to www.sherpatech.ai and keeps the query string, so shared links and QR codes on the short host still carry their utm values.
 
+### Live site, 2026-12-17
+
+Pushed to master as `cb06151`. Vercel served it within a minute.
+
+| Check on www.sherpatech.ai | Result |
+|---|---|
+| /julien | 200 |
+| /julian | 307 to /julien |
+| /julian with the three utm values | 307 to /julien with all three kept |
+| sherpatech.ai/julien (no www) | 308 to www, query string kept |
+| /omer, /omer/one-pager, /next, /october-7, /cos, /voice-ai | 200 |
+| /rep | 307 to the registration form, unchanged |
+| /julien/one-pager | 404, as intended until his one-pager exists |
+| `scripts/qa/rep-page.mjs julien` against the live site (posts intercepted) | 45 of 45 pass |
+| `scripts/qa/rep-page.mjs omer` against the live site (posts intercepted) | 45 of 45 pass |
+
+To run the checks against production: set `QA_ORIGIN=https://www.sherpatech.ai` before the command.
+
 ### Still to do for Julien
 
-1. Push, then on the live site confirm /julien loads and /julian redirects to it.
+1. Done 2026-12-17: pushed, /julien loads and /julian redirects on the live site.
 2. Remove test contacts 626569437938 and 626403450604 in HubSpot.
 3. Record the form id and hosted link in the Notion hub, "Update 2026-12-17".
 4. One-pager and PDF, with a QR code to his print link.
