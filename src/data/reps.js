@@ -2,7 +2,7 @@
 // Adding a rep: create the "Rep Lead: <name>" form with scripts/hubspot/setup-rep-program.mjs,
 // add an entry here. App.jsx builds the routes from this list. No component changes.
 // The one-pager routes exist only for reps with an onePagers list, because the one-pager
-// prints a QR code made for that rep.
+// prints a QR code made for that rep. scripts/reps/make-one-pager.mjs makes the QR codes and PDFs.
 //
 // salesRep must match an option value on the HubSpot sales_rep property exactly.
 // formId is the "Rep Lead: <name>" form. hostedFormUrl is that form's share link from the
@@ -49,6 +49,11 @@ export const REPS = {
     formId: '01b904a6-c9e8-4fbe-b8f1-52580281d396', // Rep Lead: Julien, created 2026-12-17
     hostedFormUrl: 'https://share-na2.hsforms.com/1AbkEpsnoT7648VJYAoHTlg40odiz',
     // Link Julien shares: sherpatech.ai/julien?utm_source=rep&utm_medium=referral&utm_campaign=julien
-    // No onePagers yet, so /julien/one-pager is not routed and the page hides the download section.
+    // Printable one-pagers, exported by scripts/reps/make-one-pager.mjs from /julien/one-pager.
+    onePagers: [
+      { label: 'Both products', file: '/one-pagers/2026-12-17-julien-one-pager.pdf' },
+      { label: 'AI Receptionist', file: '/one-pagers/2026-12-17-julien-one-pager-receptionist.pdf' },
+      { label: 'Personal AI Assistant', file: '/one-pagers/2026-12-17-julien-one-pager-assistant.pdf' },
+    ],
   },
 };
