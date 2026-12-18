@@ -202,7 +202,7 @@ const PAGES = [
 // Sales rep pages and their printable one-pagers. Private links a rep hands out, so they stay
 // out of search results. The components set their own titles.
 const REP_PAGES = Object.values(REPS).flatMap((rep) =>
-  ['', '/one-pager', '/one-pager/receptionist', '/one-pager/assistant'].map((suffix) => ({
+  (rep.onePagers ? ['', '/one-pager', '/one-pager/receptionist', '/one-pager/assistant'] : ['']).map((suffix) => ({
     path: `/${rep.slug}${suffix}`,
     title: 'Every call answered | SherpaTech.AI',
     description: `An AI receptionist on your existing number, set up by SherpaTech.AI. ${rep.blurb}.`,

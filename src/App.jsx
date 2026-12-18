@@ -70,8 +70,13 @@ const ROUTES = [
   { path: '/next', Component: Next },
   ...Object.values(REPS).flatMap((rep) => [
     { path: `/${rep.slug}`, Component: RepPage, props: { rep } },
-    { path: `/${rep.slug}/one-pager`, Component: OnePager, props: { rep } },
-    { path: `/${rep.slug}/one-pager/:product`, Component: OnePager, props: { rep } },
+    // The one-pager prints a QR code made for the rep, so it is routed only once that exists.
+    ...(rep.onePagers
+      ? [
+          { path: `/${rep.slug}/one-pager`, Component: OnePager, props: { rep } },
+          { path: `/${rep.slug}/one-pager/:product`, Component: OnePager, props: { rep } },
+        ]
+      : []),
   ]),
   { path: '/', Component: Home },
   { path: '/services', Component: Services },
