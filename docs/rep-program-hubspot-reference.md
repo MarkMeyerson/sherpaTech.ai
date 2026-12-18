@@ -172,7 +172,7 @@ Adding Julien needed no change to `RepPage.jsx`. Two small routing changes went 
 
 ### QA on /julien, 2026-12-17 (local preview of the production build)
 
-Playwright with Edge, `scripts/qa/rep-page.mjs julien`. 45 checks, all pass. The same script run for `omer` also passes 45 of 45. Every HubSpot post in this script is intercepted, so no live submission has been made yet.
+Playwright with Edge, `scripts/qa/rep-page.mjs julien`. 45 checks, all pass. The same script run for `omer` also passes 45 of 45. Every HubSpot post in this script is intercepted. The live submissions are in the next section.
 
 | Check | 390x844 | 1366x900 |
 |---|---|---|
@@ -194,10 +194,63 @@ Screenshots: `screenshots/julien-phone.png`, `julien-desktop.png`, `julien-390x8
 
 Lint: `npm run lint` reports 45 problems on master before this work and the same 45 after it. None are in lines this work changed. Production build passes.
 
+### Real test submissions, 2026-12-17 (evening, US Eastern)
+
+Made with `scripts/qa/rep-live-submit.mjs`, through the local preview of each page to its live form. Both posts returned 200 and both pages showed the success message. Values below were read back from HubSpot through the API.
+
+| Item | /julien | /omer |
+|---|---|---|
+| Email | test+julien@sherpatech.ai | test+rep@sherpatech.ai |
+| Record id | 626569437938 | 626403450604 |
+| Record | https://app.hubspot.com/contacts/243001979/record/0-1/626569437938 | https://app.hubspot.com/contacts/243001979/record/0-1/626403450604 |
+| Name | Test Rep Julien | Test Rep Omer |
+| company | ZZ Test Business | ZZ Test Business |
+| sales_rep | Julien Fort (set by the form) | Omer Polanco (set by the form) |
+| rep_intro_date | 2026-12-18 | 2026-12-18 |
+| Form credited | Rep Lead: Julien | Rep Lead: Omer |
+| Original source | Other campaigns, drill-down 1 "julien", drill-down 2 "rep / referral" | Other campaigns, drill-down 1 "omer", drill-down 2 "rep / referral" |
+
+Neither was deleted. Mark removes them by hand.
+
+Two things to know:
+
+- The October test contact (575684944594) was no longer in HubSpot, so the /omer test created a new contact, 626403450604.
+- rep_intro_date reads 2026-12-18 although the submissions were made on the evening of 2026-12-17 Eastern. The page stamps the UTC date, so a lead submitted after 7 PM Eastern (8 PM in summer) gets the next day's date. This is how the page has worked since October. It was left alone because changing it changes Omer's page too.
+
+### Copy scan, 2026-12-17
+
+Patterns: em dash, the two vendor names, SMS, texting or "text us / me / you" or "text message", and any per-minute price (per minute, /min, a dollar amount under one dollar).
+
+| Where | Result |
+|---|---|
+| Built bundle for the rep pages (`RepPage` chunk, main `index` chunk, `dist/julien`, `dist/omer` and its one-pagers) | Zero hits on every pattern |
+| Rep source files (`reps.js`, `RepPage.jsx`, `DemoCallPreview.jsx`, the setup script, `vercel.json`) | Zero hits in copy. The only match is the house-rules comment at the top of `RepPage.jsx`, which names the per-minute rule. |
+| QA script and this document | Match only where they name the rules being checked |
+
+The bare word "text" was not scanned on its own, because it matches CSS and code throughout (`text-align`, `textContent`). The scan looked for the texting meanings instead.
+
+Outside the rep pages, and not changed by this work: em dashes exist in `ClaudeCohort.jsx`, `OurWhyStatement.jsx`, `TrainingPlan.jsx`, `WhoIsThisFor.jsx`, `STAIAnnouncementModal.tsx` and `sherpaskill/SignatureOutcomes.tsx`, and one vendor name appears in `public/prep.html`.
+
+### Routes, 2026-12-17
+
+| Route | Local preview of this branch | Live site before this ships (www.sherpatech.ai) |
+|---|---|---|
+| /omer | 200 | 200 |
+| /omer/one-pager | 200 | not checked |
+| /next | 200 | 200 |
+| /october-7 | 200 | 200 |
+| /cos | 200 | 200 |
+| /voice-ai | 200 | 200 |
+| /rep | Vercel redirect, not served locally | 307 to the registration form |
+| /julien | 200 | 404, as expected until this ships |
+| /julian | Vercel redirect, not served locally | 404, as expected until this ships |
+
+sherpatech.ai without www answers every path with a 308 to www.sherpatech.ai and keeps the query string, so shared links and QR codes on the short host still carry their utm values.
+
 ### Still to do for Julien
 
-1. One real test submission through /julien (test+julien@sherpatech.ai, "ZZ Test Business") and a check of the contact in HubSpot.
-2. Confirm /julian redirects, on a Vercel preview or after deploy.
+1. Push, then on the live site confirm /julien loads and /julian redirects to it.
+2. Remove test contacts 626569437938 and 626403450604 in HubSpot.
 3. Record the form id and hosted link in the Notion hub, "Update 2026-12-17".
 4. One-pager and PDF, with a QR code to his print link.
 5. His photo.
